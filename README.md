@@ -1,3 +1,140 @@
+# EEE 598 Mini Project 2 Submission Fork
+
+This repository packages Silicon Crew for the EEE 598 Mini Project 2 submission.
+The class-facing workflow is a Codex-driven automation path that runs visible or
+hidden YAML hardware specifications through the Silicon Crew MCP toolchain.
+
+The runner uses Codex CLI plus the local MCP server. It does not call a provider
+API directly from the submission script. Codex invokes the MCP tools for spec
+loading, RTL generation, linting, simulation, synthesis, post-synthesis checks,
+report generation, and Pareto/design-space exploration.
+
+Canvas submission should contain only the report PDF, slides, and this public
+GitHub repository link. Do not upload code directly to Canvas.
+
+## Clone, Setup, Run
+
+```bash
+git clone <this-repository-url>
+cd <repo>
+python scripts/setup_submission.py
+python codex-automate/run_submission.py --mode two-stage --spec-dir submission_specs
+```
+
+Windows PowerShell:
+
+```powershell
+git clone <this-repository-url>
+cd <repo>
+python scripts\setup_submission.py
+python codex-automate\run_submission.py --mode two-stage --spec-dir submission_specs
+```
+
+The default run recursively discovers every `*.yaml` under `submission_specs/`.
+The visible examples are in `submission_specs/visible/`:
+
+- `p1.yaml`
+- `p5.yaml`
+- `p7.yaml`
+- `p8.yaml`
+- `p9.yaml`
+
+For hidden tests, copy or place hidden YAML files anywhere under
+`submission_specs/`, or pass a different directory:
+
+```bash
+python codex-automate/run_submission.py --mode two-stage --spec-dir path/to/hidden_specs
+```
+
+For a command preview without invoking Codex:
+
+```bash
+python codex-automate/run_submission.py --dry-run --spec-dir submission_specs
+```
+
+## Codex MCP Setup
+
+The setup script registers the MCP server automatically and refreshes an
+existing `rtl-codex` entry if it points at another checkout. Manual registration
+is:
+
+Linux/macOS:
+
+```bash
+codex mcp add rtl-codex -- "$PWD/.venv/bin/python" "$PWD/mcp_server.py" "--codex-tools"
+codex mcp get rtl-codex
+```
+
+Windows PowerShell:
+
+```powershell
+codex mcp add rtl-codex -- ".\.venv\Scripts\python.exe" "$PWD\mcp_server.py" "--codex-tools"
+codex mcp get rtl-codex
+```
+
+The `--codex-tools` flag is required because the automation uses the
+Codex-only `inject_architect_prompt` MCP helper before running each design.
+
+## Submission Runner
+
+There is one grading entry point. It runs every YAML spec in the directory
+passed by `--spec-dir`.
+
+Primary command:
+
+```bash
+python codex-automate/run_submission.py --mode two-stage --spec-dir submission_specs
+```
+
+Options commonly used by graders or developers:
+
+```bash
+python codex-automate/run_submission.py --mode two-stage --spec-dir submission_specs --limit 1
+python codex-automate/run_submission.py --mode three-stage --spec-dir submission_specs/visible
+python codex-automate/run_submission.py --model gpt-5.3-codex --mcp-server rtl-codex
+```
+
+The primary two-stage mode performs:
+
+1. Codex/MCP bootstrap: create an isolated Silicon Crew session and inject the
+   Architect prompt.
+2. Main run: load the YAML spec, produce a verified Spec2GDS result, then run a
+   bounded Pareto/DSE sweep across timing, area, and power.
+
+The alternate three-stage mode separates baseline Spec2GDS and Pareto/DSE into
+two distinct resumed Codex stages after the same bootstrap step.
+
+## Inputs And Outputs
+
+Input:
+
+- YAML hardware specs with module interface, timing, and behavior.
+- Any `*.yaml` under the selected `--spec-dir` is treated as an independent
+  problem.
+
+Generated outputs:
+
+- Codex event logs, prompts, final messages, and manifest:
+  `codex-automate/runs/submission/<timestamp>/`
+- Per-problem Silicon Crew workspaces:
+  `workspace/<session_id>/`
+- Expected workspace artifacts include RTL, self-checking testbench, copied
+  spec YAML, SDC, simulation logs, synthesis run directories, post-synthesis
+  simulation result, PPA metrics, and generated report files.
+
+Expected visible benchmark result:
+
+- The five visible specs should each reach a verified baseline design.
+- Successful full runs should include RTL simulation, synthesis metrics,
+  post-synthesis simulation status, and a generated design report.
+- Pareto/DSE points are reported only when the generated point is fully
+  verified; otherwise the best verified baseline remains the final point.
+
+Generated runs, local Codex state, `.env`, `workspace/*`, caches, and OpenROAD
+artifacts are intentionally ignored by git.
+
+---
+
 # SiliconCrew
 
 **An autonomous LLM agent for RTL design, verification, and synthesis.**

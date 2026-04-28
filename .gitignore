@@ -170,10 +170,10 @@ ASU-Spec2Tapeout-ICLAD25-Hackathon/
 paper/
 
 # Docs (internal, excluded from repo)
-docs/
+/docs/
 
-# Local Codex automation (system-only)
-codex-automate/
+# Codex automation generated outputs
+codex-automate/runs/
 
 # Local reports / PDFs
 EEE_598_Team_9_Final_report.pdf
@@ -182,3 +182,6 @@ EEE_598_Team_9_Final_report.pdf
 cvdp_benchmark/*
 cvdp-automate/*
 .env.docker
+
+# Local Codex CLI/session state
+.codex_local/

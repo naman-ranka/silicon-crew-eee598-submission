@@ -9,7 +9,7 @@ workspace/
 node_modules/
 frontend/node_modules/
 frontend/.next/
-codex-automate/
+codex-automate/runs/
 cvdp-automate/
 cvdp_benchmark/
 paper/
