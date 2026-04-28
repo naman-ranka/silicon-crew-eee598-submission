@@ -12,6 +12,21 @@ report generation, and Pareto/design-space exploration.
 Canvas submission should contain only the report PDF, slides, and this public
 GitHub repository link. Do not upload code directly to Canvas.
 
+## System Prerequisites
+
+- Python 3.10 or newer.
+- Codex CLI installed and logged in.
+- Icarus Verilog available as `iverilog`.
+- Docker Desktop or a Docker daemon running before synthesis.
+- OpenROAD Flow Scripts Docker image for RTL-to-GDSII:
+
+```bash
+docker pull openroad/orfs:latest
+```
+
+The setup script installs Python dependencies and registers the Codex MCP server,
+but it does not install Docker, start Docker Desktop, or pull the ORFS image.
+
 ## Clone, Setup, Run
 
 ```bash
